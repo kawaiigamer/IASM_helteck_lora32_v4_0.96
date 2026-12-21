@@ -42,7 +42,7 @@
 2. Заблокуйте MicroPython REPL у нижній панелі PyCharm.
 3. Завантажте `frimware.py` на плату та перезавантажте її:
    ```
-   mpremote connect COM5 fs cp frimware.py :frimware.py + reset
+   mpremote connect COM5 fs cp frimware.py :main.py + reset
    ```
 
 ## Запуск

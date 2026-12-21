@@ -42,7 +42,7 @@ Windows 11 での開発環境の準備、ボードへの書き込み、プロジ
 2. PyCharm 下部の MicroPython REPL をブロックします。
 3. `frimware.py` をボードにコピーしてリセットします:
    ```
-   mpremote connect COM5 fs cp frimware.py :frimware.py + reset
+   mpremote connect COM5 fs cp frimware.py :main.py + reset
    ```
 
 ## 実行
