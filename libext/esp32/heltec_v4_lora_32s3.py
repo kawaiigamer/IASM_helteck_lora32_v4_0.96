@@ -7,7 +7,7 @@ import ubinascii
 from machine import Pin, SoftI2C
 
 from esp32_base import ESP32, LED
-from ..display.ssd1306 import SSD1306_I2C_Extended
+from libext.display import SSD1306_I2C_Extended
 
 class heltecV4Llora32s3(ESP32):
     def __init__(self):
@@ -58,7 +58,8 @@ class heltecV4Llora32s3(ESP32):
                 self.oled.show()
                 self.blocking_botton_wait()
 
-    def text_diagnostics(self, font_size: int = None) -> None:
+    def display_diagnostics(self, font_size: int = 7) -> None:
+        self.oled.clear()
         if font_size is None:
             font_size = min(self.oled.supported_fonts_sizes.keys())
         gc.collect()
@@ -70,6 +71,5 @@ class heltecV4Llora32s3(ESP32):
         lines = ["Heltec V4 S3", f"ID: ..{chip_id}", f"CPU: {cpu_mhz} MHz", f"RAM: {free_ram}/{total_ram}KB", f"Flash: {flash_mb} MB", ]
         if hasattr(esp32, "mcu_temperature"):
             lines.append(f"Temp: {esp32.mcu_temperature()}C")
-        self.oled.clear()
         self.oled.text_utf8("\n".join(lines), font_size, 0, 0)
         self.oled.show()
