@@ -1,20 +1,18 @@
-import framebuf
+class Seqs:
+    LATIN = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+    NUMBERS = "0123456789"
+    BASE_PUNCTUATION = ".,!?:;-+=/()_@#%*~^&|\<>[]{}$'\"`"
+    CYRILLIC_RU_UA = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯҐЄІЇабвгдеёжзийклмнопрстуфхцчшщъыьэюяґєії"
+    KATAKANA_BASE = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"
+    KATAKANA = KATAKANA_BASE + "ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポァィゥェォャュョッヴ"
+    HIRAGANA_BASE = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
+    HIRAGANA = HIRAGANA_BASE + "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉゃゅょっゔ"
+    ADDITIONAL_PUNCTUATION = "。、・「」ー！？〜　 "
 
-KATAKANA_BASE = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン"
-KATAKANA = KATAKANA_BASE + "ガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポァィゥェォャュョッヴ"
-HIRAGANA_BASE = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん"
-HIRAGANA = HIRAGANA_BASE + "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽぁぃぅぇぉゃゅょっゔ"
-CYRILLIC = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯҐЄІЇабвгдеёжзийклмнопрстуфхцчшщъыьэюяґєії"
-BASE_PUNCTUATION = ".,!?:;-+=/()_@#%*~^&|\<>[]{}$'\"`"
-ADDITIONAL_PUNCTUATION = "。、・「」ー！？〜　 "
-ALL_SUPPORTED_CHARS = (
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-    "abcdefghijklmnopqrstuvwxyz"
-    "0123456789"+BASE_PUNCTUATION+
-    CYRILLIC + KATAKANA + HIRAGANA + ADDITIONAL_PUNCTUATION
-)
-ALL_SUPPORTED_FORMATS = {6: (9, 18), 7: (8, 16)}
-_FONTS = {6: memoryview(
+    STD = LATIN + NUMBERS + BASE_PUNCTUATION + CYRILLIC_RU_UA + KATAKANA + HIRAGANA + ADDITIONAL_PUNCTUATION
+
+class ByteFontTables:
+    STD_6x6 = memoryview(
             b"\x30\x48\x84\xfc\x84\x84\xf8\x84\xf8\x84\x84\xf8\x78\x84\x80\x80\x84\x78\xf8\x84\x84\x84\x84\xf8\xfc\x80\xf8\x80"
             b"\x80\xfc\xfc\x80\xf8\x80\x80\x80\x78\x80\x9c\x84\x84\x78\x84\x84\xfc\x84\x84\x84\x78\x10\x10\x10\x10\x78\x3c\x08"
             b"\x08\x88\x88\x70\x88\x90\xe0\x90\x88\x84\x80\x80\x80\x80\x80\xfc\x84\xcc\xb4\x84\x84\x84\x84\xc4\xa4\x94\x8c\x84"
@@ -88,8 +86,8 @@ _FONTS = {6: memoryview(
             b"\x70\xa0\x00\x00\x78\x84\x04\x30\x38\x00\x78\x04\x08\x30\x00\x00\x00\x60\x90\x60\x00\x00\x00\x00\x40\x20\x00\x00"
             b"\x30\x30\x00\x00\x78\x40\x40\x40\x00\x00\x00\x00\x08\x08\x08\x78\x00\x00\xfc\x00\x00\x00\x20\x20\x20\x20\x00\x20"
             b"\x78\x84\x18\x20\x00\x20\x00\x00\x64\x98\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
-            b"\x00\x00"
-        ), 7: memoryview(
+            b"\x00\x00")
+    STD_7x7 = memoryview(
             b"\x38\x44\x82\xfe\x82\x82\x82\xfc\x82\x82\xfc\x82\x82\xfc\x7c\x82\x80\x80\x80\x82\x7c\xf8\x84\x82\x82\x82\x84\xf8"
             b"\xfe\x80\x80\xf8\x80\x80\xfe\xfe\x80\x80\xf8\x80\x80\x80\x7c\x82\x80\x8e\x82\x82\x7c\x82\x82\x82\xfe\x82\x82\x82"
             b"\x7c\x10\x10\x10\x10\x10\x7c\x1e\x04\x04\x04\x84\x84\x78\x84\x88\x90\xe0\x90\x88\x84\x80\x80\x80\x80\x80\x80\xfe"
@@ -179,31 +177,5 @@ _FONTS = {6: memoryview(
             b"\x00\x00\x14\x20\x7e\x22\x14\x00\x00\x20\x2e\x32\x2a\x14\x00\x00\x10\x1e\x10\x3c\x56\x00\x00\x00\x3c\x42\x02\x1c"
             b"\x3a\x08\x78\x84\x04\x08\x30\x00\x00\x00\x00\x60\x90\x60\x00\x00\x00\x00\x00\x40\x20\x00\x00\x00\x18\x18\x00\x00"
             b"\x78\x40\x40\x40\x40\x00\x00\x00\x00\x04\x04\x04\x7c\x00\x00\x00\x00\xfe\x00\x00\x00\x10\x10\x10\x10\x10\x00\x10"
-            b"\x38\x44\x04\x18\x10\x00\x10\x00\x00\x62\x94\x48\x00\x00"
-        )}
+            b"\x38\x44\x04\x18\x10\x00\x10\x00\x00\x62\x94\x48\x00\x00")
 
-def text_utf8(oled, text, size=None, x_pos=0, y_pos=0, wrap=True):
-    """Renders UTF-8 text at a specified size (6 or 7), with a 1-pixel gap between characters and lines."""
-    if size is None or size==8:
-        oled.text(text, x_pos, y_pos)
-        return
-    bitmaps = _FONTS.get(size)
-    advance = size + 1 # Step along X and Y: size of the symbol itself + 1 empty pixel
-    glyph_buf = bytearray(size)  # Reusable buffer with no unnecessary memory allocations
-    x = x_pos
-    y=y_pos
-    for char in text:
-        if char == "\n":
-            x=x_pos
-            y += advance
-            continue
-        if wrap and x + size > oled.width:
-            x = x_pos
-            y += advance
-        idx = ALL_SUPPORTED_CHARS.find(char)
-        if idx >= 0:
-            offset = idx * size
-            glyph_buf[:] = bitmaps[offset: offset + size]
-            fb = framebuf.FrameBuffer(glyph_buf, size, size, framebuf.MONO_HLSB, 8) # stride=8: each row of a glyph (6 or 7) is stored in 1 byte
-            oled.blit(fb, x, y)
-        x += advance
