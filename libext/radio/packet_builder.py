@@ -45,8 +45,8 @@ class PacketBuilder:
         allocate a list containing every Frame object.
         """
         data = bytes(encrypted_message)
-        PacketCodec._validate_integer(source, 0, PacketCodec.UINT32_MAX, "SOURCE ID")
-        PacketCodec._validate_integer(destination, 0, PacketCodec.UINT32_MAX, "DESTINATION ID")
+        PacketCodec._validate_integer(source, 0, PacketCodec.UINT64_MAX, "SOURCE ID")
+        PacketCodec._validate_integer(destination, 0, PacketCodec.UINT64_MAX, "DESTINATION ID")
         PacketCodec._validate_integer(message_id, 0, PacketCodec.UINT64_MAX, "MESSAGE ID")
 
         count = PacketBuilder.message_packet_count(data)

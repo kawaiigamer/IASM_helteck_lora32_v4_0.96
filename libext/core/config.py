@@ -2,30 +2,21 @@ import os
 import json
 from micropython import const
 
-from micropython import const
-
-class NodeTypes: # поправил опечатку Nonde -> Node
+class PeerTypes:
     UNKNOWN = const(0)
     VIRTUAL = const(1)
-    OUR = const(2)
-
-
-    USER = const(4)
+    OUR_OTHER = const(2)
+    USER = const(3)
     TESTER = const(4)
-    DEVELOPER  = const(4)
+    DEVELOPER  = const(5)
     KANAKANA = const(6) # Может делать всё что угодно, но не может трогать главный репозиторий+Почти каждую команду можно отменить, принудительный бекап, выполняет самый трудные слияния
     RENDEV = const(7) # Может делать вот вообще что захочет
-    NO_RETURN_MEMBER = const(7)  # поправил опечатку RETURNR -> RETURN
-
-
+    NO_RETURN_MEMBER = const(8)
 
     # Кортеж имен: индекс строго равен значению константы
     _NAMES = (
-        "UNKNOWN", "VIRTUAL", "OUR", "TRUSTED_TESTER", "TESTER",
-        "UNTRUSTED_TESTER", "UNKNOWN_USER", "TRUSTED_USER", "DANGEROUS_USER",
-        "RESERVED_DEVICE", "LEVEL1_ADMIN", "LEVEL2_ADMIN", "UNKNOWN_DEVELOPER",
-        "DEVELOPER", "SENIOR_DEVELOPER", "LEAD_DEVELOPER", "VIRTUAL_HOST",
-        "MAIN_HOST", "RENDEV", "NO_RETURN_MEMBER"
+        "UNKNOWN", "VIRTUAL", "OUR_OTHER", "USER", "TESTER",
+        "DEVELOPER", "KANAKANA", "RENDEV", "NO_RETURN_MEMBER"
     )
 
     @classmethod

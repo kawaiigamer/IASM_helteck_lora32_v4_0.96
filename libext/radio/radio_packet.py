@@ -53,16 +53,16 @@ class PacketCodec:
     """
 
     MAGIC: int = 0xA75C
-    VERSION: int = 1
+    VERSION: int = 2
 
-    HEADER_FORMAT: str = ">HBBIIQHHH"
-    HEADER_SIZE: int = 26
+    HEADER_FORMAT: str = ">HBBQQQHHH"
+    HEADER_SIZE: int = struct.calcsize(HEADER_FORMAT)
+
     CRC_SIZE: int = 2
 
     MAX_FRAME_SIZE: int = 64
-    MAX_PAYLOAD_SIZE: int = (MAX_FRAME_SIZE - HEADER_SIZE - CRC_SIZE)
+    MAX_PAYLOAD_SIZE: int = MAX_FRAME_SIZE - HEADER_SIZE - CRC_SIZE
 
-    UINT32_MAX: int = 0xFFFFFFFF
     UINT64_MAX: int = 0xFFFFFFFFFFFFFFFF
     UINT16_MAX: int = 0xFFFF
 
@@ -78,17 +78,11 @@ class PacketCodec:
     def _validate_frame(cls, frame: Frame) -> None:
         if frame.frame_type not in Frame.VALID_TYPES:
             raise ValueError("INVALID FRAME TYPE")
-
-        cls._validate_integer(frame.source, 0, cls.UINT32_MAX, "SOURCE ID")
-
-        cls._validate_integer(frame.destination, 0, cls.UINT32_MAX, "DESTINATION ID")
-
+        cls._validate_integer(frame.source, 0, cls.UINT64_MAX, "SOURCE ID")
+        cls._validate_integer(frame.destination, 0, cls.UINT64_MAX, "DESTINATION ID")
         cls._validate_integer(frame.message_id, 0, cls.UINT64_MAX, "MESSAGE ID")
-
         cls._validate_integer(frame.fragment_index, 0, cls.UINT16_MAX, "FRAGMENT INDEX")
-
         cls._validate_integer(frame.fragment_count, 1, cls.UINT16_MAX, "FRAGMENT COUNT")
-
         if frame.fragment_index >= frame.fragment_count:
             raise ValueError("INVALID FRAGMENT INDEX")
 
@@ -186,17 +180,11 @@ class MessageFragmenter:
     @staticmethod
     def fragment(encrypted_message: bytes, source: int, destination: int, message_id: int) -> list:
         data: bytes = bytes(encrypted_message)
-
-        PacketCodec._validate_integer(source, 0, PacketCodec.UINT32_MAX, "SOURCE ID")
-
-        PacketCodec._validate_integer(destination, 0, PacketCodec.UINT32_MAX, "DESTINATION ID")
-
+        PacketCodec._validate_integer(source, 0, PacketCodec.UINT64_MAX, "SOURCE ID")
+        PacketCodec._validate_integer(destination, 0, PacketCodec.UINT64_MAX, "DESTINATION ID")
         PacketCodec._validate_integer(message_id, 0, PacketCodec.UINT64_MAX, "MESSAGE ID")
-
         chunk_size: int = PacketCodec.MAX_PAYLOAD_SIZE
-
         count: int = max(1, (len(data) + chunk_size - 1) // chunk_size)
-
         if count > PacketCodec.UINT16_MAX:
             raise ValueError("MESSAGE TOO LARGE")
 

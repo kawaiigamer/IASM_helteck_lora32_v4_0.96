@@ -2,7 +2,10 @@ try:
     import utime as time
 except ImportError:
     import time
-
+try:
+    from .radio_packet import PacketCodec
+except ImportError:
+    from radio_packet import PacketCodec
 
 class RadioScheduler:
     """
@@ -114,7 +117,7 @@ class RadioScheduler:
 
         if not packet:
             raise ValueError("EMPTY PACKET")
-        if len(packet) > 64:
+        if len(packet) > PacketCodec.MAX_FRAME_SIZE:
             raise ValueError("PACKET TOO LARGE")
 
         if max_retries is None:

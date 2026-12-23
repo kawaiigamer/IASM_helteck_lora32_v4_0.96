@@ -29,9 +29,9 @@ class AESNodeCrypter:
     HMAC_BLOCK: int = 64
     MODE_CBC: int = 2
 
-    CONTEXT_VERSION: int = 1
-    CONTEXT_FORMAT: str = ">BIIQ"
-    CONTEXT_SIZE: int = 17
+    CONTEXT_VERSION: int = 2
+    CONTEXT_FORMAT: str = ">BQQQ"
+    CONTEXT_SIZE: int = 25
 
     UINT32_MAX: int = 0xFFFFFFFF
     UINT64_MAX: int = 0xFFFFFFFFFFFFFFFF
@@ -55,7 +55,6 @@ class AESNodeCrypter:
     def _validate_uint32(value: int, field: str) -> None:
         if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(field + " MUST BE INTEGER")
-
         if value < 0 or value > 0xFFFFFFFF:
             raise ValueError(field + " OUT OF RANGE")
 
@@ -63,17 +62,18 @@ class AESNodeCrypter:
     def _validate_uint64(value: int, field: str) -> None:
         if isinstance(value, bool) or not isinstance(value, int):
             raise TypeError(field + " MUST BE INTEGER")
-
         if value < 0 or value > 0xFFFFFFFFFFFFFFFF:
             raise ValueError(field + " OUT OF RANGE")
 
     @classmethod
     def _build_context(cls, source_id: int, destination_id: int, message_id: int) -> bytes:
-        cls._validate_uint32(source_id, "SOURCE ID")
-        cls._validate_uint32(destination_id, "DESTINATION ID")
+        cls._validate_uint64(source_id, "SOURCE ID")
+        cls._validate_uint64(destination_id, "DESTINATION ID")
         cls._validate_uint64(message_id, "MESSAGE ID")
-
-        return ustruct.pack(cls.CONTEXT_FORMAT, cls.CONTEXT_VERSION, source_id, destination_id, message_id)
+        context = ustruct.pack(cls.CONTEXT_FORMAT, cls.CONTEXT_VERSION, source_id, destination_id, message_id)
+        if len(context) != cls.CONTEXT_SIZE:
+            raise RuntimeError("INVALID CRYPTOGRAPHIC CONTEXT SIZE")
+        return context
 
     @staticmethod
     def _hmac_sha256(key: bytes, data: bytes) -> bytes:
