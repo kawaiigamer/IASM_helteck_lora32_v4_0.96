@@ -1,8 +1,4 @@
-try:
-    from .radio_packet import Frame, PacketCodec, MessageFragmenter
-except ImportError:
-    from radio_packet import Frame, PacketCodec, MessageFragmenter
-
+from .radio_packet import Frame, PacketCodec
 
 class PacketBuilder:
     """

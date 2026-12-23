@@ -7,7 +7,7 @@ import ubinascii
 from machine import Pin, SoftI2C
 
 from .esp32_base import ESP32, LED
-from libext.display.ssd1306_extended import SSD1306_I2C_Extended, TextMode
+from libext.display.ssd1306_extended import SSD1306_I2C_Extended, DisplayDrawMode
 
 class heltecV4Llora32s3(ESP32):
     def __init__(self):
@@ -52,9 +52,8 @@ class heltecV4Llora32s3(ESP32):
             chunk_len = font_params["line_len"] * (font_params["lines"] - 1)
             for i in range(0, len(self.oled.supported_chars), chunk_len):
                 chunk: str = self.oled.supported_chars[i:i + chunk_len]
-                self.oled.text_utf8(chunk, font_glyph_pixs, 0, 0, mode=TextMode.MODE_CLEAR)
-                self.oled.text_utf8(f"\n- {font_glyph_pixs}x{font_glyph_pixs} {self.oled.width}x{self.oled.height} PRG -", min(self.oled.supported_fonts_sizes.keys()), 0, 50, mode=TextMode.MODE_FINAL)
-                self.blocking_botton_wait()
+                self.oled.text_utf8(chunk, font_glyph_pixs, 0, 0, mode=DisplayDrawMode.MODE_CLEAR)
+                self.oled.text_utf8(f"\n- {font_glyph_pixs}x{font_glyph_pixs} {self.oled.width}x{self.oled.height} PRG -", min(self.oled.supported_fonts_sizes.keys()), 0, 50, mode=DisplayDrawMode.MODE_FINAL)
 
     def display_diagnostics(self, font_size: int = 7) -> None:
         if font_size is None:

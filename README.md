@@ -1,16 +1,17 @@
 # Потоковое видео с платы ESP32-S3 (MicroPython)
-Temp:
-```
- python -m mpremote connect COM3 fs cp -r libext/ : + fs cp -r test/ : +  fs cp main_scripts/test_screen.py :main.py + reset
-import machine;machine.reset()
-```
+
 ## Описание проекта и его ценность
 
 **Stream Video Heltec LoRa 32 V4** — проект для организации потоковой передачи видео с использованием платы ESP32-S3 под управлением MicroPython. Он объединяет инструменты на Python для работы на компьютере, подготовку и прошивку платы, запуск основного скрипта, а также поддержку OLED-дисплея SSD1306 и вывода текста с расширенным набором символов.
 
 Ценность проекта — в практическом и воспроизводимом способе связать компьютерную программную среду с компактным встраиваемым устройством. Инструкция описывает путь от подготовки Windows и установки зависимостей до прошивки ESP32-S3 и запуска, снижая сложность первоначальной настройки и делая основу проекта доступнее для экспериментов с передачей видео и отображением информации на устройстве.
 
-Инструкция по настройке среды разработки, прошивке платы и запуску проекта на Windows 11.
+Инструкция по настройке среды разработки, прошивке платы и запуску проекта на **Windows 11**.
+
+Temp:
+```
+ python -m mpremote connect COM3 fs cp -r libext/ : + fs cp -r tests/ : +  fs cp main_scripts/test_screen.py :main.py + reset
+```
 
 ## Подготовка python
 1. Установите последнюю версию `python` - https://www.python.org/downloads/windows/
@@ -56,14 +57,25 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
     ```
     python -m mpremote connect COM5 fs cp -r libext/ :
     ```
-12. (_Опцилнально_)Проверьте экран:
+## (_Опцилнально_)Тесты
+1. Сначала скопируйте сами файлы тестов на плату:
     ```
-    python -m mpremote connect COM5 fs cp -r test/ : + fs cp main_scripts/test_screen.py :main.py + reset
+    python -m mpremote connect COM5 fs cp -r tests/ :
     ```
-    Плата будет перезагружена и на экране должен появиться текст!
-13. Установите на плату основной скрипт:
+2. Проверка текстового вывода на экран, отображение всех тонких поддерживаемых символов с межстроковым и межстрочными расстояниями 1pix:
     ```
-    python -m mpremote connect COM5 fs cp frimware.py :main.py + reset
+    python -m mpremote connect COM5 fs cp main_scripts/test_screen_text.py :main.py + reset
+    ```
+3. Проверка нашего собственного радио протокола, сначала общая, а затем имитация полного цикла преобразований одного сообщения
+    ```
+    python -m mpremote connect COM5 fs cp main_scripts/test_radio.py :main.py + reset
+    ```
+    Итог каждого из этапов должен выводиться на `oled` экран.
+
+## Установка основного скрипта
+1. 
+    ```
+    python -m mpremote connect COM5 fs cp mpy_frimware.py :main.py + reset
     ```
 
 ## (_Опцилнально_)Подготовка IDE+Подключение платы к проекту в PyCharm и загрузка кода
@@ -72,26 +84,27 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
    ```
    curl -LO https://github.com/lukaskremla/micropython-tools-jetbrains/releases/download/2026.1.7/micropython-tools-jetbrains-pro-2026.1.7.zip
    ```
-2. `File` → `Settings` → `Plugins` → ⚙️ → `Install Plugin from Disk` → выберите `micropython-tools-jetbrains-pro-2026.1.7.zip`.
-3. `File` → `Settings` → `Languages & Frameworks` → `MicroPython` → включите `Enable MicroPython support`.
-4. Тип устройства `MicroPython` → `ESP8266`.
-5. Заблокируйте `MicroPython` `REPL` в нижней панели `PyCharm`.
+3. `File` → `Settings` → `Plugins` → ⚙️ → `Install Plugin from Disk` → выберите `micropython-tools-jetbrains-pro-2026.1.7.zip`.
+4. `File` → `Settings` → `Languages & Frameworks` → `MicroPython` → включите `Enable MicroPython support`.
+5. Тип устройства `MicroPython` → `ESP32`.
+6. Заблокируйте `MicroPython` `REPL` в нижней панели `PyCharm`.
 
 ## Запуск
 1. Сначала подключите плату к ПК кабелем USB-C (с линиями данных).
 2. Запустите скрипт:
    ```
-   python -m stream_video.py
+   python -m stream_video.py --port 5 --path "video.mp4"
    ```
 ## Проблемы
 
 ### Аннотации типов не поддерживаются `MicroPython`
 Тогда установите пакеты:
 ```
-python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing.json
-python -m mpremote connect COM3 mip install github:josverl/micropython-stubs/mip/typing_mpy.json
-python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/abc.mpy
-python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
+$com_no=3;
+python -m mpremote connect COM$com_no mip install github:josverl/micropython-stubs/mip/typing.json;
+python -m mpremote connect COM$com_no mip install github:josverl/micropython-stubs/mip/typing_mpy.json;
+python -m mpremote connect COM$com_no mip install github:josverl/micropython-stubs/mip/abc.mpy;
+python -m mpremote connect COM$com_no mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
 ```
 Основной цикл
 
@@ -160,12 +173,12 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
     ```
 12. (*Optional*) Check the display:
     ```
-    python -m mpremote connect COM5 fs cp test_screen.py :main.py + reset
+    python -m mpremote connect COM5 fs cp -r tests/ : + fs cp main_scripts/test_screen.py :main.py + reset
     ```
     The board will restart, and text should appear on the display!
 13. Install the main script on the board:
     ```
-    python -m mpremote connect COM5 fs cp frimware.py :main.py + reset
+    python -m mpremote connect COM5 fs cp mpy_frimware.py :main.py + reset
     ```
 
 ## (*Optional*) IDE Setup, Connecting the Board to a PyCharm Project, and Uploading Code
@@ -176,14 +189,14 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
    ```
 3. `File` → `Settings` → `Plugins` → ⚙️ → `Install Plugin from Disk` → select `micropython-tools-jetbrains-pro-2026.1.7.zip`.
 4. `File` → `Settings` → `Languages & Frameworks` → `MicroPython` → enable `Enable MicroPython support`.
-5. Device type: `MicroPython` → `ESP8266`.
+5. Device type: `MicroPython` → `ESP32`.
 6. Lock the `MicroPython` `REPL` in the bottom panel of `PyCharm`.
 
 ## Running
 1. First, connect the board to the PC using a USB-C cable with data lines.
 2. Run the script:
    ```
-   python -m stream_video.py
+   python -m stream_video.py --port 5 --path "video.mp4"
    ```
 
 ## Troubleshooting
@@ -264,12 +277,12 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
     ```
 12. (*Необов'язково*) Перевірте екран:
     ```
-    python -m mpremote connect COM5 fs cp test_screen.py :main.py + reset
+    python -m mpremote connect COM5 fs cp -r tests/ : + fs cp main_scripts/test_screen.py :main.py + reset
     ```
     Плата перезавантажиться, і на екрані має з'явитися текст!
 13. Установіть на плату основний скрипт:
     ```
-    python -m mpremote connect COM5 fs cp frimware.py :main.py + reset
+    python -m mpremote connect COM5 fs cp mpy_frimware.py :main.py + reset
     ```
 
 ### (*Необов'язково*) Підготовка IDE, підключення плати до проєкту в PyCharm і завантаження коду
@@ -280,14 +293,14 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
    ```
 3. `File` → `Settings` → `Plugins` → ⚙️ → `Install Plugin from Disk` → виберіть `micropython-tools-jetbrains-pro-2026.1.7.zip`.
 4. `File` → `Settings` → `Languages & Frameworks` → `MicroPython` → увімкніть `Enable MicroPython support`.
-5. Тип пристрою `MicroPython` → `ESP8266`.
+5. Тип пристрою `MicroPython` → `ESP32`.
 6. Заблокуйте `MicroPython` `REPL` у нижній панелі `PyCharm`.
 
 ### Запуск
 1. Спочатку під'єднайте плату до ПК кабелем USB-C із лініями передавання даних.
 2. Запустіть скрипт:
    ```
-   python -m stream_video.py
+   python -m stream_video.py --port 5 --path "video.mp4"
    ```
 
 ## Усунення проблем
@@ -368,12 +381,12 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
     ```
 12. （任意）ディスプレイを確認します。
     ```
-    python -m mpremote connect COM5 fs cp test_screen.py :main.py + reset
+    python -m mpremote connect COM5 fs cp -r tests/ : + fs cp main_scripts/test_screen.py :main.py + reset
     ```
     ボードが再起動し、ディスプレイにテキストが表示されるはずです。
 13. メインスクリプトをボードにインストールします。
     ```
-    python -m mpremote connect COM5 fs cp frimware.py :main.py + reset
+    python -m mpremote connect COM5 fs cp mpy_frimware.py :main.py + reset
     ```
 
 ### （任意）IDEの準備、PyCharmプロジェクトへのボード接続、コードの転送
@@ -384,14 +397,14 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
    ```
 3. `File` → `Settings` → `Plugins` → ⚙️ → `Install Plugin from Disk` を選択し、`micropython-tools-jetbrains-pro-2026.1.7.zip` を指定します。
 4. `File` → `Settings` → `Languages & Frameworks` → `MicroPython` を開き、`Enable MicroPython support` を有効にします。
-5. デバイスの種類を `MicroPython` → `ESP8266` に設定します。
+5. デバイスの種類を `MicroPython` → `ESP32` に設定します。
 6. `PyCharm` の下部パネルで `MicroPython` の `REPL` をロックします。
 
 ### 起動
 1. まず、データ通信に対応したUSB-CケーブルでボードをPCに接続します。
 2. 次のスクリプトを実行します。
    ```
-   python -m stream_video.py
+   python -m stream_video.py --port 5 --path "video.mp4"
    ```
 
 ### トラブルシューティング

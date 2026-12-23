@@ -14,11 +14,13 @@ def auto_render(func):
         return result
     return wrapper
 
-class ScreenDrawMode:
+
+class DisplayDrawMode:
     MODE_CLEAR = const(0) # Clear before draw only
     MODE_APPEND = const(1) # Do not cals any oled methods
     MODE_FINAL = const(2) # Shown frame at oled only
     MODE_SOLE = const(3) # Clear before draw & Shown frame at oled
+
 
 class SSD1306_I2C_Extended(SSD1306_I2C):
 
@@ -36,8 +38,8 @@ class SSD1306_I2C_Extended(SSD1306_I2C):
     def clear(self) -> None:
         self.fill(0)
 
-    def text_utf8(self, text: str, size: int = 6, x_pos: int = 0, y_pos: int = 0, wrap: bool = True, mode: int = ScreenDrawMode.MODE_SOLE) -> None:
-        if mode == ScreenDrawMode.MODE_SOLE or mode == ScreenDrawMode.MODE_CLEAR:
+    def text_utf8(self, text: str, size: int = 6, x_pos: int = 0, y_pos: int = 0, wrap: bool = True, mode: int = DisplayDrawMode.MODE_SOLE) -> None:
+        if mode == DisplayDrawMode.MODE_SOLE or mode == DisplayDrawMode.MODE_CLEAR:
             self.clear()
         if  size == 7:
             byte_table = ByteFontTables.STD_7x7
@@ -65,22 +67,22 @@ class SSD1306_I2C_Extended(SSD1306_I2C):
                 fb = framebuf.FrameBuffer(glyph_buf, size, size, framebuf.MONO_HLSB, 8)
                 self.blit(fb, x, y)
             x += advance
-        if mode == ScreenDrawMode.MODE_SOLE or mode == ScreenDrawMode.MODE_FINAL:
+        if mode == DisplayDrawMode.MODE_SOLE or mode == DisplayDrawMode.MODE_FINAL:
             self.show()
 
-    def progress_bar(self, percent: float, width: int = 104, height: int = 12, x: int = 12, y: int = 45, mode: int = ScreenDrawMode.MODE_SOLE) -> None:
+    def progress_bar(self, percent: float, width: int = 104, height: int = 12, x: int = 12, y: int = 45, mode: int = DisplayDrawMode.MODE_SOLE) -> None:
         if not 0.0 <= percent <= 100.0:
             raise ValueError("PERCENT MUST BE BETWEEN 0 AND 100")
         if width < 4 or height < 4:
             raise ValueError("INVALID PROGRESS BAR SIZE")
         if x < 0 or y < 0 or x + width > self.width or y + height > self.height:
             raise ValueError("PROGRESS BAR OUT OF DISPLAY BOUNDS")
-        if mode == ScreenDrawMode.MODE_SOLE or mode == ScreenDrawMode.MODE_CLEAR:
+        if mode == DisplayDrawMode.MODE_SOLE or mode == DisplayDrawMode.MODE_CLEAR:
             self.clear()
         self.rect(x, y, width, height, 1)
         fill_w = int((width - 4) * (percent / 100.0))
         self.fill_rect(x + 2, y + 2, fill_w, height - 4, 1)
-        if mode == ScreenDrawMode.MODE_SOLE or mode == ScreenDrawMode.MODE_FINAL:
+        if mode == DisplayDrawMode.MODE_SOLE or mode == DisplayDrawMode.MODE_FINAL:
             self.show()
 
     @auto_render

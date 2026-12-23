@@ -4,22 +4,17 @@ import ubinascii
 import uos
 import ustruct
 
-
 class AESNodeCrypter:
     """
     AES-256-CBC + HMAC-SHA256 (Encrypt-then-MAC).
-
     Encrypted format:
         IV(16) + CIPHERTEXT(N) + TAG(32)
-
     Authenticated context:
         Version(1) + SourceID(4) + DestinationID(4) + MessageID(8)
-
     Context is authenticated through HMAC but is not stored
     inside the encrypted payload. It must be supplied externally
     by the transport layer during decryption.
     """
-
     __slots__ = ("_key", "_hmac_key", "_name")
 
     BLOCK: int = 16

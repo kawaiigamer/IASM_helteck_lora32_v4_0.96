@@ -44,25 +44,14 @@ class Frame:
 
 
 class PacketCodec:
-    """
-    Binary frame encoder/decoder.
-
-    CRC: CRC-16/CCITT-FALSE
-    Polynomial: 0x1021
-    Initial value: 0xFFFF
-    """
-
+    """Binary frame encoder/decoder."""
     MAGIC: int = 0xA75C
     VERSION: int = 2
-
-    HEADER_FORMAT: str = ">HBBQQQHHH"
+    HEADER_FORMAT: str = ">HBBIIQHHH"
     HEADER_SIZE: int = struct.calcsize(HEADER_FORMAT)
-
     CRC_SIZE: int = 2
-
     MAX_FRAME_SIZE: int = 64
     MAX_PAYLOAD_SIZE: int = MAX_FRAME_SIZE - HEADER_SIZE - CRC_SIZE
-
     UINT64_MAX: int = 0xFFFFFFFFFFFFFFFF
     UINT16_MAX: int = 0xFFFF
 
@@ -126,56 +115,37 @@ class PacketCodec:
     @classmethod
     def decode(cls, packet: bytes) -> Frame:
         packet = bytes(packet)
-
         if len(packet) < cls.HEADER_SIZE + cls.CRC_SIZE:
             raise ValueError("FRAME TOO SHORT")
-
         if len(packet) > cls.MAX_FRAME_SIZE:
             raise ValueError("FRAME TOO LARGE")
-
         header = struct.unpack(cls.HEADER_FORMAT, packet[:cls.HEADER_SIZE])
-
         (magic, version, frame_type, source, destination, message_id, fragment_index, fragment_count, payload_length) = header
-
         if magic != cls.MAGIC:
             raise ValueError("BAD MAGIC")
-
         if version != cls.VERSION:
             raise ValueError("UNSUPPORTED VERSION")
-
         if frame_type not in Frame.VALID_TYPES:
             raise ValueError("INVALID FRAME TYPE")
-
         if not 1 <= fragment_count <= cls.UINT16_MAX:
             raise ValueError("BAD FRAGMENT COUNT")
-
         if fragment_index >= fragment_count:
             raise ValueError("BAD FRAGMENT INDEX")
-
         if payload_length > cls.MAX_PAYLOAD_SIZE:
             raise ValueError("PAYLOAD TOO LARGE")
-
         expected_size: int = (cls.HEADER_SIZE + payload_length + cls.CRC_SIZE)
-
         if expected_size != len(packet):
             raise ValueError("BAD FRAME LENGTH")
-
         body: bytes = packet[:-cls.CRC_SIZE]
-
         received_crc: int = struct.unpack(">H", packet[-cls.CRC_SIZE:])[0]
-
         if cls.crc16(body) != received_crc:
             raise ValueError("CRC ERROR")
-
         payload: bytes = packet[cls.HEADER_SIZE:-cls.CRC_SIZE]
-
         return Frame(frame_type, source, destination, message_id, fragment_index, fragment_count, payload)
 
 
 class MessageFragmenter:
-    """
-    Splits an encrypted message into DATA frames.
-    """
+    """Splits an encrypted message into DATA frames."""
 
     @staticmethod
     def fragment(encrypted_message: bytes, source: int, destination: int, message_id: int) -> list:
@@ -187,15 +157,11 @@ class MessageFragmenter:
         count: int = max(1, (len(data) + chunk_size - 1) // chunk_size)
         if count > PacketCodec.UINT16_MAX:
             raise ValueError("MESSAGE TOO LARGE")
-
         frames: list = []
-
         for index in range(count):
             start: int = index * chunk_size
             end: int = start + chunk_size
-
             frames.append(Frame(Frame.DATA, source, destination, message_id, index, count, data[start:end]))
-
         return frames
 
 
