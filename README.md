@@ -1,5 +1,9 @@
 # Потоковое видео с платы ESP32-S3 (MicroPython)
-
+Temp:
+```
+ python -m mpremote connect COM3 fs cp -r libext/ : + fs cp -r test/ : +  fs cp main_scripts/test_screen.py :main.py + reset
+import machine;machine.reset()
+```
 ## Описание проекта и его ценность
 
 **Stream Video Heltec LoRa 32 V4** — проект для организации потоковой передачи видео с использованием платы ESP32-S3 под управлением MicroPython. Он объединяет инструменты на Python для работы на компьютере, подготовку и прошивку платы, запуск основного скрипта, а также поддержку OLED-дисплея SSD1306 и вывода текста с расширенным набором символов.
@@ -48,13 +52,13 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
     ```
     python -m mpremote connect COM5 mip install ssd1306
     ```
-11. Установите расширение для пакета `ssd1306` на плату:
+11. Установите библиотеку `libext` на плату:
     ```
-    python -m mpremote connect COM5 fs cp ssd1306_utf8_extension.py :ssd1306_utf8_extension.py
+    python -m mpremote connect COM5 fs cp -r libext/ :
     ```
 12. (_Опцилнально_)Проверьте экран:
     ```
-    python -m mpremote connect COM5 fs cp test_screen.py :main.py + reset
+    python -m mpremote connect COM5 fs cp -r test/ : + fs cp main_scripts/test_screen.py :main.py + reset
     ```
     Плата будет перезагружена и на экране должен появиться текст!
 13. Установите на плату основной скрипт:
@@ -84,10 +88,10 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
 ### Аннотации типов не поддерживаются `MicroPython`
 Тогда установите пакеты:
 ```
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing.json
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing_mpy.json
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/abc.mpy
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing.json
+python -m mpremote connect COM3 mip install github:josverl/micropython-stubs/mip/typing_mpy.json
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/abc.mpy
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
 ```
 Основной цикл
 
@@ -189,10 +193,10 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
 ### Type Annotations Are Not Supported by `MicroPython`
 In that case, install the following packages:
 ```
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing.json
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing_mpy.json
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/abc.mpy
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing.json
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing_mpy.json
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/abc.mpy
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
 ```
 
 Main loop
@@ -293,10 +297,10 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
 #### `MicroPython` не підтримує анотації типів
 У такому разі встановіть пакети:
 ```
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing.json
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing_mpy.json
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/abc.mpy
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing.json
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing_mpy.json
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/abc.mpy
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
 ```
 
 Основний цикл
@@ -397,10 +401,10 @@ curl -LO https://github.com/kawaiigamer/IASM_helteck_lora32_v4_0.96/archive/refs
 ### `MicroPython` は型アノテーションに対応していません
 その場合は、次のパッケージをインストールしてください。
 ```
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing.json
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing_mpy.json
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/abc.mpy
-python -m mpremote connect COM5 mpremote mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing.json
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing_mpy.json
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/abc.mpy
+python -m mpremote connect COM5 mip install github:josverl/micropython-stubs/mip/typing_extensions.mpy
 ```
 
 メインループ
