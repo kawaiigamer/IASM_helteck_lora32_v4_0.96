@@ -26,7 +26,7 @@ class LED:
     def toggle(self) -> None:
         self._pin.value(not self._pin.value())
 
-    def blink(self, count: int = 3, delay: float = 0.2) -> None:
+    def blocking_blink(self, count: int = 3, delay: float = 0.2) -> None:
         for _ in range(count):
             self.on()
             time.sleep(delay)
