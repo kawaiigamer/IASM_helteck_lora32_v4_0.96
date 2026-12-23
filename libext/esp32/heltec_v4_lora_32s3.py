@@ -38,8 +38,7 @@ class heltecV4Llora32s3(ESP32):
             psram_bytes: int = esp32.idf_heap_info(esp32.HEAP_DATA)[0][0]
         except Exception:
             psram_bytes = 0
-        # Более надёжный способ для MicroPython с включённым SPIRAM:
-        # проверить размер кучи через gc или os, либо через idf_heap_info
+        # Более надёжный способ для MicroPython с включённым SPIRAM - проверить размер кучи через gc или os, либо через idf_heap_info
         total_spiram: int = sum(heap[0] for heap in esp32.idf_heap_info(esp32.HEAP_EXEC))
         # Если прошивка собрана БЕЗ поддержки PSRAM, оба значения будут < 1 МБ
         return "V4-R8" if (psram_bytes > 4_000_000 or total_spiram > 4_000_000) else "V4-R2"
@@ -54,6 +53,7 @@ class heltecV4Llora32s3(ESP32):
                 chunk: str = self.oled.supported_chars[i:i + chunk_len]
                 self.oled.text_utf8(chunk, font_glyph_pixs, 0, 0, mode=DisplayDrawMode.MODE_CLEAR)
                 self.oled.text_utf8(f"\n- {font_glyph_pixs}x{font_glyph_pixs} {self.oled.width}x{self.oled.height} PRG -", min(self.oled.supported_fonts_sizes.keys()), 0, 50, mode=DisplayDrawMode.MODE_FINAL)
+                self.blocking_botton_wait()
 
     def display_diagnostics(self, font_size: int = 7) -> None:
         if font_size is None:
@@ -64,7 +64,7 @@ class heltecV4Llora32s3(ESP32):
         flash_mb = esp.flash_size() // (1024 * 1024)
         cpu_mhz = machine.freq() // 1_000_000
         chip_id = ubinascii.hexlify(machine.unique_id()).decode("utf-8").upper()[-6:]
-        lines = ["Heltec V4 S3", f"ID: ..{chip_id}", f"CPU: {cpu_mhz} MHz", f"RAM: {free_ram}/{total_ram}KB", f"Flash: {flash_mb} MB", ]
+        lines = ["Heltec V4 S3", f"Revision: {self.revision}", f"ID: ..{chip_id}", f"CPU: {cpu_mhz} MHz", f"RAM: {free_ram}/{total_ram}KB", f"Flash: {flash_mb} MB"]
         if hasattr(esp32, "mcu_temperature"):
             lines.append(f"Temp: {esp32.mcu_temperature()}C")
         else:

@@ -12,14 +12,14 @@ class Frame:
         Magic           2 bytes
         Version         1 byte
         FrameType       1 byte
-        SourceID        4 bytes
-        DestinationID   4 bytes
+        SourceID        8 bytes
+        DestinationID   8 bytes
         MessageID       8 bytes
         FragmentIndex   2 bytes
         FragmentCount   2 bytes
         PayloadLength   2 bytes
 
-    Total header size: 26 bytes.
+    Total header size: 34 bytes.
     """
 
     __slots__ = ("frame_type", "source", "destination", "message_id", "fragment_index", "fragment_count", "payload")
@@ -30,9 +30,7 @@ class Frame:
     HELLO = 0x04
     PING = 0x05
     RESET = 0x06
-
     VALID_TYPES = (DATA, ACK, NACK, HELLO, PING, RESET)
-
     def __init__(self, frame_type: int, source: int, destination: int, message_id: int, fragment_index: int = 0, fragment_count: int = 1, payload: bytes = b"") -> None:
         self.frame_type: int = frame_type
         self.source: int = source
@@ -78,38 +76,27 @@ class PacketCodec:
     @staticmethod
     def crc16(data: bytes) -> int:
         crc: int = 0xFFFF
-
         for byte in data:
             crc ^= byte << 8
-
             for _ in range(8):
                 if crc & 0x8000:
                     crc = ((crc << 1) ^ 0x1021) & 0xFFFF
                 else:
                     crc = (crc << 1) & 0xFFFF
-
         return crc
 
     @classmethod
     def encode(cls, frame: Frame) -> bytes:
         cls._validate_frame(frame)
-
         payload: bytes = frame.payload
-
         if len(payload) > cls.MAX_PAYLOAD_SIZE:
             raise ValueError("PAYLOAD TOO LARGE")
-
         header: bytes = struct.pack(cls.HEADER_FORMAT, cls.MAGIC, cls.VERSION, frame.frame_type, frame.source, frame.destination, frame.message_id, frame.fragment_index, frame.fragment_count, len(payload))
-
         body: bytes = header + payload
-
         crc: int = cls.crc16(body)
-
         packet: bytes = (body + struct.pack(">H", crc))
-
         if len(packet) > cls.MAX_FRAME_SIZE:
             raise ValueError("FRAME TOO LARGE")
-
         return packet
 
     @classmethod

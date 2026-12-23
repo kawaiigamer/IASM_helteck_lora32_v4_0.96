@@ -10,10 +10,8 @@ class AESNodeCrypter:
     Encrypted format:
         IV(16) + CIPHERTEXT(N) + TAG(32)
     Authenticated context:
-        Version(1) + SourceID(4) + DestinationID(4) + MessageID(8)
-    Context is authenticated through HMAC but is not stored
-    inside the encrypted payload. It must be supplied externally
-    by the transport layer during decryption.
+        Version(1) + SourceID(8) + DestinationID(8) + MessageID(8)
+    Context is authenticated through HMAC but is not stored inside the encrypted payload. It must be supplied externally by the transport layer during decryption.
     """
     __slots__ = ("_key", "_hmac_key", "_name")
 
@@ -22,14 +20,12 @@ class AESNodeCrypter:
     TAG_LEN: int = 32
     KEY_LEN: int = 32
     HMAC_BLOCK: int = 64
-    MODE_CBC: int = 2
-
     CONTEXT_VERSION: int = 2
     CONTEXT_FORMAT: str = ">BQQQ"
     CONTEXT_SIZE: int = 25
-
     UINT32_MAX: int = 0xFFFFFFFF
     UINT64_MAX: int = 0xFFFFFFFFFFFFFFFF
+    _MODE_CBC: int = 2
 
     def __init__(self, key_hex: str, hmac_key_hex: str, name: str) -> None:
         self._key: bytes = ubinascii.unhexlify(key_hex)
@@ -73,38 +69,28 @@ class AESNodeCrypter:
     @staticmethod
     def _hmac_sha256(key: bytes, data: bytes) -> bytes:
         block: int = AESNodeCrypter.HMAC_BLOCK
-
         if len(key) > block:
             key = uhashlib.sha256(key).digest()
-
         key = key + bytes(block - len(key))
-
         ipad: bytes = bytes(x ^ 0x36 for x in key)
         opad: bytes = bytes(x ^ 0x5C for x in key)
-
         inner: bytes = uhashlib.sha256(ipad + data).digest()
-
         return uhashlib.sha256(opad + inner).digest()
 
     @staticmethod
     def _pkcs7_pad(data: bytes, block: int = 16) -> bytes:
         n: int = block - (len(data) % block)
-
         return data + bytes([n]) * n
 
     @staticmethod
     def _pkcs7_unpad(data: bytes, block: int = 16) -> bytes:
         if not data or len(data) % block != 0:
             raise ValueError("BAD LENGTH")
-
         n: int = data[-1]
-
         if n < 1 or n > block:
             raise ValueError("BAD PADDING")
-
         if data[-n:] != bytes([n]) * n:
             raise ValueError("BAD PADDING")
-
         return data[:-n]
 
     @staticmethod
@@ -125,20 +111,13 @@ class AESNodeCrypter:
     def encrypt(self, plaintext: object, source_id: int, destination_id: int, message_id: int) -> bytes:
         if isinstance(plaintext, str):
             plaintext = plaintext.encode("utf-8")
-
         elif not isinstance(plaintext, bytes):
             raise TypeError("PLAINTEXT MUST BE STR OR BYTES")
-
         context: bytes = self._build_context(source_id, destination_id, message_id)
-
         iv: bytes = uos.urandom(self.IV_LEN)
-
-        aes = cryptolib.aes(self._key, self.MODE_CBC, iv)
-
+        aes = cryptolib.aes(self._key, self._MODE_CBC, iv)
         ciphertext: bytes = aes.encrypt(self._pkcs7_pad(plaintext, self.BLOCK))
-
         tag: bytes = self._tag(context, iv, ciphertext)
-
         return iv + ciphertext + tag
 
     def decrypt(self, raw: bytes, source_id: int, destination_id: int, message_id: int) -> bytes:
@@ -161,7 +140,7 @@ class AESNodeCrypter:
         if not self._constant_time_eq(expected_tag, received_tag):
             raise ValueError("AUTH ERROR")
 
-        aes = cryptolib.aes(self._key, self.MODE_CBC, iv)
+        aes = cryptolib.aes(self._key, self._MODE_CBC, iv)
 
         plaintext: bytes = aes.decrypt(ciphertext)
 

@@ -1,25 +1,6 @@
-def test_screen(hardware):
-    hardware.display_diagnostics();
-    hardware.blocking_botton_wait()
-    hardware.led.blocking_blink()
-    hardware.blocking_botton_wait()
-    hardware.display_all_supported_chars()
-    hardware.blocking_botton_wait()
-    hardware.led.off()
-    hardware.blocking_botton_wait()
-    hardware.oled.progress_bar(12.2)
-    hardware.blocking_botton_wait()
-    hardware.oled.progress_bar(44.6)
-    hardware.blocking_botton_wait()
-    hardware.oled.progress_bar(79.4)
-    hardware.blocking_botton_wait()
-    hardware.oled.progress_bar(100.0)
-    hardware.blocking_botton_wait()
-    hardware.oled.text_utf8("Screen was tested successfully!", 6)
-    hardware.blocking_botton_wait()
-
 import ustruct
-from libext.radio.radio_packet import Frame, PacketCodec
+from libext.radio.radio_packet import Frame, PacketCodec, MessageReassembler
+from libext.radio.packet_builder import PacketBuilder
 from libext.core.crypting import AESNodeCrypter
 
 class RadioTestConfiguration:
@@ -44,10 +25,10 @@ def test_radio_protocol():
     assert AESNodeCrypter.CONTEXT_VERSION == 2
     assert AESNodeCrypter.CONTEXT_FORMAT == ">BQQQ"
     assert AESNodeCrypter.CONTEXT_SIZE == 25
-
-def test_radioframe_serizlization():
     assert RadioTestConfiguration.SOURCE_ID > 0xFFFFFFFF
     assert RadioTestConfiguration.DESTINATION_ID > 0xFFFFFFFF
+
+def test_radioframe_serizlization():
     payload = bytes(range(PacketCodec.MAX_PAYLOAD_SIZE))
     frame = Frame(Frame.DATA, RadioTestConfiguration.SOURCE_ID, RadioTestConfiguration.DESTINATION_ID, RadioTestConfiguration.MESSAGE_ID, 0, 1, payload)
     encoded = PacketCodec.encode(frame)
@@ -68,8 +49,12 @@ def test_cryptographic_context():
     assert destination == RadioTestConfiguration.DESTINATION_ID
     assert message == RadioTestConfiguration.MESSAGE_ID
 
-from libext.radio.packet_builder import PacketBuilder
-from libext.radio.radio_packet import MessageReassembler
+def wait_for_next_step(hardware, y):
+    hardware.oled.text_utf8(f"PRESS PNG -->", 6, 0, y, mode=DisplayDrawMode.MODE_FINAL)
+    hardware.blocking_botton_wait()
+
+
+
 from libext.radio.radio_scheduler import RadioScheduler
 from libext.display.ssd1306_extended import DisplayDrawMode
 from tests.stub_radio_driver import StubSX1262Driver

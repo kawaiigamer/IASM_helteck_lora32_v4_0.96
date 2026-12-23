@@ -2,10 +2,7 @@ try:
     import utime as time
 except ImportError:
     import time
-try:
-    from .radio_packet import PacketCodec
-except ImportError:
-    from radio_packet import PacketCodec
+from .radio_packet import PacketCodec
 
 class RadioScheduler:
     """

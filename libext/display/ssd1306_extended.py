@@ -23,13 +23,12 @@ class DisplayDrawMode:
 
 
 class SSD1306_I2C_Extended(SSD1306_I2C):
-
     def _size_params(self, size: int) -> Dict[str, int]:
         return {"lines": self.height // (size + 1), "line_len": self.width // (size + 1)}
 
     @property
     def supported_fonts_sizes(self) -> Dict[int, Dict[str, int]]:
-        return {6: self._size_params(6), 7: self._size_params(7), 8: self._size_params(7)}
+        return {6: self._size_params(6), 7: self._size_params(7)}
 
     @property
     def supported_chars(self) -> str:
@@ -39,15 +38,15 @@ class SSD1306_I2C_Extended(SSD1306_I2C):
         self.fill(0)
 
     def text_utf8(self, text: str, size: int = 6, x_pos: int = 0, y_pos: int = 0, wrap: bool = True, mode: int = DisplayDrawMode.MODE_SOLE) -> None:
-        if mode == DisplayDrawMode.MODE_SOLE or mode == DisplayDrawMode.MODE_CLEAR:
-            self.clear()
         if  size == 7:
             byte_table = ByteFontTables.STD_7x7
         elif size== 6:
             byte_table = ByteFontTables.STD_6x6
         else:
-            self.text(text, x_pos, y_pos)
+            self.text_utf8(text, 6, x_pos, y_pos, wrap, mode)
             return
+        if mode == DisplayDrawMode.MODE_SOLE or mode == DisplayDrawMode.MODE_CLEAR:
+            self.clear()
         advance = size + 1
         glyph_buf = bytearray(size)
         x = x_pos
